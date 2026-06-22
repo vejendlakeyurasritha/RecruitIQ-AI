@@ -23,3 +23,5 @@ outputs/*.png
 .DS_Store
 
 .vscode/
+
+data/candidates.jsonl
