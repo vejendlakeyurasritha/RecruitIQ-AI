@@ -1,0 +1,86 @@
+# technical_engine.py
+
+from sentence_transformers import (
+    SentenceTransformer
+)
+
+from sentence_transformers.util import (
+    cos_sim
+)
+
+
+model = SentenceTransformer(
+    "all-MiniLM-L6-v2"
+)
+
+
+JD_TEXT = """
+Production ML systems
+
+Ranking systems
+
+Retrieval systems
+
+Recommendation systems
+
+Embeddings
+
+Evaluation frameworks
+
+Product mindset
+
+Python
+
+Vector databases
+
+A/B testing
+
+Hybrid search
+
+LLM integration
+"""
+
+
+def calculate_technical_score(candidate):
+
+    texts = []
+
+    texts.append(
+        candidate["profile"]["headline"]
+    )
+
+    texts.append(
+        candidate["profile"]["summary"]
+    )
+
+    for job in candidate["career_history"]:
+
+        texts.append(
+            job["description"]
+        )
+
+    candidate_text = " ".join(texts)
+
+    jd_embedding = model.encode(
+        JD_TEXT,
+        convert_to_tensor=True
+    )
+
+    candidate_embedding = model.encode(
+        candidate_text,
+        convert_to_tensor=True
+    )
+
+    similarity = cos_sim(
+        jd_embedding,
+        candidate_embedding
+    )
+
+    similarity = similarity.item()
+
+    score = round(
+        similarity * 100,
+        2
+    )
+
+    return min(score,100)
